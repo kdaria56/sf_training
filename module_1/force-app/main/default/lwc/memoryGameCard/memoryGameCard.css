@@ -1,16 +1,25 @@
 .card {
-    width: 140px;
-    height: 140px;
-    border: 2px solid #0176d3;
-    border-radius: 6px;
-    background-color: #f5eab4;
-    align-items: center;
+    width: 120px;
+    height: 120px;
     display: flex;
+    align-items: center;
     justify-content: center;
+    border-radius: 12px;
+    border: none;
+    background-color: #CBD5E1;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
+
 .card:hover {
-    transform: scale(1.03);
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    transform: translateY(-3px);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.15);
+}
+
+.question-mark {
+    font-size: 2rem;
+    font-weight: 700;
+    color: white;
 }
