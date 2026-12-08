@@ -1,5 +1,7 @@
 <template>
-    <div class="card">
-        Card
+    <div class="card slds-box slds-align_absolute-center" onclick={handleClick} style={cardStyle}>
+        <template if:false={card.isFlipped}>
+            <span class="question-mark">?</span>
+        </template>
     </div>
 </template>
