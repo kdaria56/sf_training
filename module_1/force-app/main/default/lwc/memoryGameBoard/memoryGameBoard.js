@@ -1,5 +1,7 @@
 import { LightningElement } from 'lwc';
 import { CARD_COLORS } from 'c/utils';
+import saveResult from '@salesforce/apex/MemoryGameController.saveResult';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 
 export default class MemoryGameBoard extends LightningElement {
     cards = [];
@@ -10,7 +12,9 @@ export default class MemoryGameBoard extends LightningElement {
     time = 0;
     timerId;
     showWinModal = false;
-
+    playerName = '';
+    isSaving = false;
+    scoreSaved = false;
 
     connectedCallback() {
         this.initCards();
@@ -56,6 +60,57 @@ export default class MemoryGameBoard extends LightningElement {
         }
     }
 
+    handleRestart() {
+        clearInterval(this.timerId);
+        this.timerId = null;
+        this.time = 0;
+        this.moves = 0;
+        this.selectedCards = [];
+        this.gameWon = false;
+        this.showWinModal = false;
+        this.playerName = '';
+        this.isSaving = false;
+        this.scoreSaved = false;
+        this.initCards();
+    }
+
+    handleNameChange(event) {
+        this.playerName = event.target.value;
+    }
+
+    async handleSave() {
+        if (this.isSaveDisabled) {
+            return;
+        }
+        this.isSaving = true;
+        try {
+            await saveResult({
+                playerName: this.playerName,
+                durationSeconds: this.time,
+                totalMoves: this.moves
+            });
+            this.scoreSaved = true;
+
+            this.dispatchEvent(
+                new ShowToastEvent({
+                    title: 'Success',
+                    message: 'Result saved',
+                    variant: 'success'
+                })
+            );
+        } catch (error) {
+            this.dispatchEvent(
+                new ShowToastEvent({
+                    title: 'Error',
+                    message: error.body.message,
+                    variant: 'error'
+                })
+            );
+        } finally {
+            this.isSaving = false;
+        }
+    }
+
     checkMatch() {
         const [firstId, secondId] = this.selectedCards;
         const firstCard = this.cards.find(card => card.id === firstId);
@@ -87,20 +142,30 @@ export default class MemoryGameBoard extends LightningElement {
         }, 1000);
     }
 
+    get isSaveDisabled() {
+        return !this.playerName.trim();
+    }
+
+    get isSaveDisabled() {
+        return !this.playerName.trim() || this.isSaving || this.scoreSaved;
+    }
+
     get formattedTime() {
         const minutes = Math.floor(this.time / 60);
         const seconds = this.time % 60;
         return `${minutes}:${seconds.toString().padStart(2, '0')}`;
     }
 
-    handleRestart() {
-        clearInterval(this.timerId);
-        this.timerId = null;
-        this.time = 0;
-        this.moves = 0;
-        this.selectedCards = [];
-        this.gameWon = false;
-        this.showWinModal = false;
-        this.initCards();
+    get saveButtonLabel() {
+        if (this.isSaving) {
+            return 'Saving';
+        }
+
+        if (this.scoreSaved) {
+            return 'Saved';
+        }
+
+        return 'Save Result';
     }
+
 }

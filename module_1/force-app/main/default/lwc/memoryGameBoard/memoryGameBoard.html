@@ -30,9 +30,24 @@
                     <p>You completed the game.</p>
                     <p> <strong>Moves:</strong> {moves}</p>
                     <p><strong>Time:</strong> {formattedTime}</p>
+                    <lightning-input type="text" 
+                                     label="Player Name"
+                                     value={playerName}
+                                     onchange={handleNameChange}
+                                     required>
+                    </lightning-input>
                 </div>
                 <div class="slds-modal__footer">
-                    <lightning-button label="New Game" variant="brand" onclick={handleRestart}></lightning-button>
+                    <lightning-button label={saveButtonLabel} 
+                                      variant="brand" 
+                                      onclick={handleSave}
+                                      disabled={isSaveDisabled}>
+                    </lightning-button>
+                    <lightning-button label="New Game" 
+                                      variant="brand" 
+                                      onclick={handleRestart}
+                                      class="slds-m-left_small">
+                    </lightning-button>
                 </div>
             </div>
         </section>
